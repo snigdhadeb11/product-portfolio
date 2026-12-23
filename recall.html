@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Recall · A product case study by Snigdha Deb</title>
+<meta name="description" content="How Smart Recall handles changing plans, conflicting messages and uncertainty in group chat search.">
+<link rel="stylesheet" href="portfolio.css">
+<script defer src="portfolio.js"></script>
+<main class="study">
+<nav><a class="logo" href="./">SD<span>.</span></a><div class="links"><a href="./">Portfolio</a><a href="https://snigdhadeb11.github.io/smart-recall/">Live product</a></div></nav>
+<header><span class="kicker">Smart Recall · Independent product case study</span>
+<h1>Which message <em>still counts?</em></h1>
+<p class="lead">When a deadline moves, the message with the best keyword match can be out of date. I built a chat search prototype that lets people check the replies behind a decision.</p>
+<div class="actions"><a class="cta" href="https://snigdhadeb11.github.io/smart-recall/">Try Smart Recall</a><a href="https://github.com/snigdhadeb11/smart-recall/blob/main/PRODUCT.md">Read the product brief</a></div></header>
+<section class="story"><h2>Scope and role</h2><div>
+<p><strong>Snigdha Deb · Product definition, prototyping and evaluation design</strong></p>
+<p>I used AI assistance to develop the prototype and its tests. The product is live on GitHub Pages. All sample conversations are fictional, and usability research is planned.</p>
+<p>I chose students coordinating group assignments as the initial audience. They have a concrete task with a verifiable answer, such as finding an approved submission deadline. Whether this problem is frequent enough to justify importing a chat is still an open question.</p></div></section>
+<section class="story"><h2>What changed after the first demo</h2><div>
+<p>The first prototype mapped four questions to prepared answers. It looked convincing until someone tried a different conversation. That exposed the most important missing capability.</p>
+<blockquote>Can I check a decision in my own group chat and see who confirmed it?</blockquote>
+<p>I prioritized text import, sender and keyword search, and nearby replies. The sample conversations stayed so someone can evaluate the product without sharing personal messages.</p></div></section>
+<section class="story"><h2>When relevance fails</h2><div>
+<p>In a live test, I searched for <strong>design review room</strong> in this fictional thread. Switch between the two ranking methods to see which message each puts first. The thread stays in chronological order.</p>
+<figure>
+<figcaption aria-live="polite">Best match · Room 8 wins on keyword overlap and recency.</figcaption>
+<p><b>Ali · Proposal</b>Design review in Room 5?</p>
+<p class="match"><b>Ben · Update</b>Design review moved to Room 8.</p>
+<p><b>Ali · Correction</b>Correction, Room 9.</p>
+<button data-switch aria-pressed="false">Show newest match</button>
+</figure>
+<p>The last message contains only one of the three keywords. Sorting by newest surfaces it. Remove “room” from the query and both rankings miss the correction. That’s why each match includes up to two messages on either side.</p></div></section>
+<section class="story"><h2>Three product decisions</h2><div>
+<p><strong>Keep the evidence visible.</strong> A one-line summary would be quicker to read. It could also hide the difference between asking for an extension and getting one. The source message, speaker and surrounding conversation stay available.</p>
+<p><strong>Keep imports local.</strong> A searchable cloud archive would make repeat visits easier. I chose to clear the session on refresh, accepting the extra import step to avoid holding private conversations on a server.</p>
+<p><strong>Allow uncertainty.</strong> The dinner example ends with a reservation request. A wording rule marks it as possibly pending. A sarcastic reply or an unfamiliar phrase can fool that rule, so the label is only a hint.</p></div></section>
+<section class="story"><h2>What the tests show</h2><div>
+<p><strong>Eight automated checks passed.</strong> They cover common export formats, sender and Hindi search, exact phrases, ranking, unmatched queries, uncertainty and separation of imported and sample chats.</p>
+<p>In a separate browser check, the top result changed from Room 8 to Room 9 as expected. These results establish software behavior. We still need to measure whether people make fewer mistakes.</p>
+<a href="https://github.com/snigdhadeb11/smart-recall/blob/main/tests/search.mjs">Inspect the automated checks</a></div></section>
+<section class="story"><h2>What I’d measure next</h2><div>
+<p>Run a six-person pilot with matched fictional threads. Half the participants start with browser Find and half with Smart Recall. Each person sees different conversations in the two conditions.</p>
+<h3>Primary measure</h3><p>Count an answer as correct only when the participant names the current plan and points to the supporting message. Divide correct tasks by attempted tasks.</p>
+<h3>Safety check</h3><p>Count how often someone treats an unresolved proposal as confirmed. A faster answer is a poor outcome if people act on the wrong plan.</p>
+<h3>Decision after the pilot</h3><p>If a label leads someone astray, revise it first. If people miss corrections, test a wider thread view. Compare median completion time only for correct answers and report raw counts for this small pilot.</p>
+<div class="actions"><a class="cta" href="https://snigdhadeb11.github.io/smart-recall/">Explore the prototype</a><a href="https://github.com/snigdhadeb11/smart-recall">Source on GitHub</a></div></div></section>
+<footer><a href="./">Snigdha Deb · Portfolio</a><a href="https://www.linkedin.com/in/snigdha-deb11/">LinkedIn</a></footer></main></html>
