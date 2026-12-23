@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Refund Watch · Product case study by Snigdha Deb</title>
+<meta name="description" content="Separating support promises from actual credits in a personal refund tracker. Explore the partial-credit example and pilot plan.">
+<link rel="stylesheet" href="portfolio.css">
+<style>.ledger{background:#e6edff}.ledger p{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.ledger b{color:#2242b8}.ledger output{font-size:34px;font-weight:bold;letter-spacing:-1px}.ledger button{font-size:15px}.ledger button:disabled{opacity:.5;cursor:default}.ledger input{width:100%;accent-color:#284ede}.ledger label{display:block;font-weight:bold;margin:18px 0 8px}</style>
+<main class="study">
+<nav><a class="logo" href="./">SD<span>.</span></a><div class="links"><a href="./">Portfolio</a><a href="https://snigdhadeb11.github.io/refund-watch/">Live product</a></div></nav>
+<header><span class="kicker">Refund Watch · Consumer fintech</span>
+<h1>“Refund approved.”<br><em>How much is still missing?</em></h1>
+<p class="lead">A failed payment leaves a debit. A ticket number proves someone opened a case. Only a credit changes the balance. I built Refund Watch around that distinction.</p>
+<div class="actions"><a class="cta" href="https://snigdhadeb11.github.io/refund-watch/">Try Refund Watch</a><a href="https://github.com/snigdhadeb11/refund-watch/blob/main/PRODUCT.md">Read the requirements</a></div></header>
+<section class="story"><h2>The product question</h2><div><p><strong>Snigdha Deb · Independent product prototype</strong></p>
+<p>Imagine returning to a support conversation a week after checkout failed. You have a debit, a complaint number and a partial refund. Can you tell what is still due and when to follow up without rereading the thread?</p>
+<p>I focused the first release on people tracking INR payments across different providers. I defined the scope, designed the workflow and used AI assistance for development, testing and writing. This scenario is fictional. The problem still needs validation with users.</p></div></section>
+<section class="story"><h2>Try the decision</h2><div><p>In this example, ₹300 of a ₹920 debit has already returned. Move the slider to simulate a second credit. Support can reply at any point without changing the calculation.</p>
+<figure class="ledger"><figcaption>Interactive example · Fictional amounts</figcaption>
+<p>Original payment <b>₹920</b></p><p>First credit <b>₹300</b></p>
+<label for="extra">Second credit <span id="amount">₹200</span></label><input id="extra" type="range" step="10" min="0" max="620" value="200">
+<p>Outstanding <output id="balance" for="extra">₹420</output></p><small id="decision" aria-live="polite">Keep the case open.</small></figure>
+<p>The first version of a tracker could use a single “resolved” checkbox. That loses the distinction between receiving part of the money and receiving it all. Refund Watch calculates the balance after every recorded credit. Removing a mistaken entry reopens a settled case.</p></div></section>
+<section class="story"><h2>Where the tracker fits</h2><div>
+<p><a href="https://www.npci.org.in/uploads/UPI_Help_Brand_Guidelines_86c8c28922.pdf">NPCI’s UPI Help guide</a> describes how someone can raise an issue through a payment app. I kept that action with the provider. Refund Watch holds the follow-up record across cases, drafts a message and exports a calendar event.</p>
+<p>A spreadsheet would also handle the arithmetic. I chose a guided workflow because it can reject excess credits, distinguish a complaint from a credit and keep the next action visible.</p></div></section>
+<section class="story"><h2>Three trade-offs</h2><div>
+<p><strong>Dates depend on the failure.</strong> The <a href="https://www.rbi.org.in/commonman/Upload/English/Notification/PDFs/NT6720092019.pdf">RBI framework</a> distinguishes eligible domestic UPI transfer failures from merchant non-confirmation. I used editable check dates for those situations. Someone returning a successful purchase supplies their own date.</p>
+<p><strong>Manual entry costs effort.</strong> I chose an alias and optional reference suffix over reading a user’s messages. IndexedDB holds entries in the browser. There is no cross-device sync. Shared devices and clearing site data are real limitations.</p>
+<p><strong>Preparing a complaint is separate from sending it.</strong> A draft is editable, and a support contact has to be logged explicitly. Neither action verifies a bank balance.</p></div></section>
+<section class="story"><h2>Evidence and next test</h2><div>
+<p><strong>14 automated tests passed.</strong> They check the rules for dates, balances, partial credits, invalid entries and exports. They cannot tell us whether the interface helps someone avoid a missed refund.</p>
+<p>My proposed pilot compares Refund Watch with a notes app using two staged cases. Six participants would work through both conditions in alternating order. The primary measure is the share of attempted cases with both the correct balance and the correct check date, without a prompt.</p>
+<p>I would count premature closures and mistaken beliefs that a complaint had been sent. Either error would take priority over adding automation.</p>
+<div class="actions"><a class="cta" href="https://github.com/snigdhadeb11/refund-watch/blob/main/RESEARCH.md">Review pilot plan</a><a href="https://github.com/snigdhadeb11/refund-watch">View source</a></div></div></section>
+<footer><a href="./">Snigdha Deb · Portfolio</a><a href="https://www.linkedin.com/in/snigdha-deb11/">LinkedIn</a></footer></main>
+<script>
+const range=document.getElementById('extra')
+function update(){
+ const v=Number(range.value)
+ document.getElementById('amount').textContent='₹'+v
+ document.getElementById('balance').textContent='₹'+(620-v)
+ document.getElementById('decision').textContent=v===620?'Fully credited. Close the case.':'Keep the case open.'
+}
+range.addEventListener('input',update)
+update()
+</script></html>
