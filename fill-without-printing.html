@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fill Without Printing · Snigdha Deb</title>
+<link rel="stylesheet" href="portfolio.css">
+<style>.proof{padding:clamp(18px,5vw,42px);background:#deefe5;border-radius:26px;color:#143e34}.proof label,.proof input{display:block;width:100%;accent-color:#155642}.proof div{padding:25px 18px 40px;background:white;margin:22px 0;border-radius:9px}.proof span{display:block;border-bottom:1px solid #43534e;padding-top:10px}.proof b{color:#214cb8;display:inline-block;font-weight:500}.proof output{display:block;margin-top:14px;font-weight:600}</style>
+<main class="study">
+<nav><a class="logo" href="./">SD<span>.</span></a><div class="links"><a href="./">Portfolio</a><a href="https://snigdhadeb11.github.io/fill-without-printing/">Live product</a></div></nav>
+<header><span class="kicker">Fill Without Printing · Productivity</span>
+<h1>The form has lines.<br><em>Where do I type?</em></h1>
+<p class="lead">A student needs to return a two-page application tonight. The PDF looks like a form, but every tap on the name line does nothing. I designed a way to complete it without a printer or an account.</p>
+<div class="actions"><a class="cta" href="https://snigdhadeb11.github.io/fill-without-printing/">Try the sample form</a><a href="https://github.com/snigdhadeb11/fill-without-printing/blob/main/PRODUCT.md">Product requirements</a></div></header>
+<section><h2>What counts as finished?</h2><p>I started with a specific user and a deadline. An occasional applicant needs a file the recipient can read. They may be on a phone, and they may be reluctant to upload a personal document. Those are assumptions for the pilot.</p>
+<p>I chose a demanding definition of success. All answers have to appear on the right lines when the saved PDF opens in another viewer. A successful download can still fail that test.</p></section>
+<section class="proof"><h2>Try a placement mistake</h2><p>Move the name down until the line crosses it. Would you send this copy?</p>
+<div>Full name<span><b id="entry">Mira Patel</b></span></div>
+<label for="shift">Vertical offset</label><input type="range" min="-8" max="24" value="13" id="shift"><output id="status" aria-live="polite"></output>
+<p>This illustration explains the risk. In the editor, you inspect the generated PDF yourself and can return to editing.</p></section>
+<section><h2>Three decisions that shaped the release</h2>
+<p><strong>Make the first attempt safe.</strong> A fictional two-page sample lets someone try a name, checkbox and date before opening their own file. The same editor handles both paths.</p>
+<p><strong>Let the person choose placement.</strong> A scan may contain no readable field structure. Tapping a line works across layouts, at the cost of extra effort on long forms. Dragging, arrow keys and zoom help correct a missed target.</p>
+<p><strong>Review the bytes that will be saved.</strong> The app writes a separate PDF, reopens it, then offers that exact file for download. This adds a step. It also gives the user a chance to spot a slipped answer before leaving.</p></section>
+<section><h2>What shipped and what it costs</h2><p>I used React and TypeScript for editing, PDF.js for viewing and pdf-lib for export. Added answers become transparent image marks. This keeps the original page content and uses the device’s fonts, but screen readers cannot read the new answers. Local processing avoids file uploads. Closing the tab loses the draft.</p>
+<p>In a browser test with a cropped document, I placed answers at the same point on four pages rotated in 90° steps. All four landed within three screen pixels of the target at the tested phone width. This verifies the coordinate conversion on a fixture. It cannot tell me whether someone finds the controls intuitive.</p></section>
+<section><h2>How I’d evaluate the next version</h2><p>Give eight people fictional tasks across phones and laptops. The proposed target is seven correct, unaided exports in five minutes each. I’d reopen each file independently and count abandoned attempts. No participant results have been collected.</p>
+<p>If two people repeatedly miss the same target, I’d test a magnified placement guide before adding automatic field detection.</p>
+<div class="actions"><a class="cta" href="https://github.com/snigdhadeb11/fill-without-printing/blob/main/RESEARCH.md">Pilot plan</a><a href="https://github.com/snigdhadeb11/fill-without-printing/blob/main/QA.md">Test results</a><a href="https://github.com/snigdhadeb11/fill-without-printing">Source code</a></div></section>
+</main><script>
+const shift=document.getElementById('shift');
+function update(){const n=Number(shift.value);document.getElementById('entry').style.transform='translateY('+n+'px)';document.getElementById('status').textContent=n+' px · '+(n>5?'Move the name up to clear the line.':'The name sits above the line.')}
+shift.oninput=update;update()
+</script></html>
