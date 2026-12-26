@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skill Gap Map · Compare your résumé with a job description</title>
+<link rel="stylesheet" href="style.css">
+<header><nav><a href="./" class="logo"><svg width="34" height="34" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#5146e7"/><path d="M9 25v-7m9 7V12m9 13V7" stroke="white" stroke-width="4.5" stroke-linecap="round"/></svg> Skill Gap Map</a><button id="how"><i data-icon="help"></i>How it works</button></nav></header>
+<main>
+<section id="edit">
+<div class="intro"><div><h1>Find your <em>skill gaps.</em></h1><p>Compare your résumé with a job description to see what matches, what’s missing and what to work on next.</p></div>
+<svg class="art" viewBox="0 0 340 146" aria-hidden="true">
+<defs><pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.2" fill="#ccd1ee"/></pattern>
+<g id="tile"><rect x="-27" y="-27" width="54" height="54" rx="12" transform="translate(0 8) scale(1 .65) rotate(45)" fill="currentColor"/><rect x="-27" y="-27" width="54" height="54" rx="12" transform="scale(1 .65) rotate(45)" stroke="#fff" stroke-width="1.5"/></g></defs>
+<rect y="13" width="340" height="130" fill="url(#dots)"/>
+<path d="M14 115Q33 87 60 96T148 68Q178 46 201 73T277 52" stroke="#827aea" stroke-width="2.5" stroke-dasharray="5 6" fill="none"/>
+<use href="#tile" x="65" y="97" color="#309f90" fill="#5cd6b4"/><use href="#tile" x="150" y="62" color="#504ac0" fill="#8079fa"/><use href="#tile" x="220" y="94" color="#c8c8f5" fill="#e5e5ff"/>
+<path d="M54 96l8 6 14-11m63-30 8 6 14-11" stroke="white" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="220" y="101" text-anchor="middle" fill="#6559dc" font-size="23" font-weight="bold">?</text>
+<use href="#tile" x="285" y="47" color="#4338ba" fill="#6459ef"/><ellipse cx="285" cy="47" rx="12" ry="6" fill="#4134b1"/><path d="M285 46V4" stroke="#222659" stroke-width="3"/><path d="M286 5q10-6 19 0t17 0v20q-8 6-17 0t-19 0" fill="#fe9771"/></svg></div>
+<div class="bar"><h2>Compare documents</h2><button id="sample"><i data-icon="sample"></i>Try an example</button></div>
+<div class="grid">
+<article><div class="bar"><label for="cv"><i data-icon="doc"></i>Your résumé</label><button id="upload"><i data-icon="upload"></i>Upload file</button></div><input hidden type="file" id="file" accept=".pdf,.txt,.docx"><textarea id="cv" placeholder="Paste your résumé here or drop a file…" spellcheck="false"></textarea><small><span id="filename">PDF, DOCX or TXT · Up to 10 MB</span><span id="cvCount">0 words</span></small></article>
+<article><div class="bar"><label for="jd"><i data-icon="job"></i>Job description</label><button id="paste"><i data-icon="paste"></i>Paste</button></div><textarea id="jd" placeholder="Paste the job description here, including requirements and preferred skills…" spellcheck="false"></textarea><small><span>Include the full listing for best results</span><span id="jdCount">0 words</span></small></article>
+</div>
+<div class="center"><div id="error" role="alert"></div><button id="run" class="primary"><i data-icon="scan"></i>Map my skills</button>
+<div class="privacy"><i data-icon="lock"></i>Your documents stay in this tab. Nothing is uploaded.</div></div>
+</section>
+<section id="results" hidden><div class="bar"><h1>Your <em>skill map</em></h1><button id="back">Edit documents</button></div>
+<article id="summary"></article><div class="bar"><h2>Review skills</h2><button id="save">Download report</button></div><p>Open a skill to check the wording, change its priority or remove it. Mark skills you already know to separate résumé edits from learning goals.</p>
+<form id="add"><input aria-label="Skill to add" placeholder="Add a missed skill" maxlength="65" required><button>Add skill</button></form>
+<div id="list"></div><article id="plan"></article><button id="reset">Start over</button></section>
+<footer>Skill Gap Map · Snigdha Deb <a href="../skill-gap-map.html">Product case study</a></footer>
+</main>
+<dialog><h2>How it works</h2><p>Paste both documents or import a text-based résumé. Check imported text for formatting issues. Scanned pages need OCR elsewhere.</p><p>The map looks for skills and common aliases in a built-in list. It uses wording such as “preferred” to flag optional skills. Other mentions default to core.</p><p>Coverage counts detected skills mentioned in your résumé, divided by all reviewed skills. It can miss context, negations and specialist terms. Review the matches and add anything missed.</p><p>This measures wording only. It can’t judge proficiency or predict hiring decisions. Refreshing clears your work.</p><button class="primary" onclick="this.closest('dialog').close()">Got it</button></dialog>
+<script src="skills.js"></script><script src="app.js"></script></html>
