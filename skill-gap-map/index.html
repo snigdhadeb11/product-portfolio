@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skill Gap Map · Compare your résumé with a job description</title>
 <link rel="stylesheet" href="style.css">
-<header><nav><a href="./" class="logo"><svg width="34" height="34" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#5146e7"/><path d="M9 25v-7m9 7V12m9 13V7" stroke="white" stroke-width="4.5" stroke-linecap="round"/></svg> Skill Gap Map</a><button id="how"><i data-icon="help"></i>How it works</button></nav></header>
+<header><nav><a href="./" class="logo"><svg width="34" height="34" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#5146e7"/><path d="M9 25v-7m9 7V12m9 13V7" stroke="white" stroke-width="4.5" stroke-linecap="round"/></svg> Skill Gap Map</a><div class="navtools"><button id="library">Saved roles</button><button id="how"><i data-icon="help"></i>How it works</button></div></nav></header>
 <main>
 <section id="edit">
 <div class="intro"><div><h1>Find your <em>skill gaps.</em></h1><p>Compare your résumé with a job description to see what matches, what’s missing and what to work on next.</p></div>
@@ -20,13 +20,27 @@
 <article><div class="bar"><label for="jd"><i data-icon="job"></i>Job description</label><button id="paste"><i data-icon="paste"></i>Paste</button></div><textarea id="jd" placeholder="Paste the job description here, including requirements and preferred skills…" spellcheck="false"></textarea><small><span>Include the full listing for best results</span><span id="jdCount">0 words</span></small></article>
 </div>
 <div class="center"><div id="error" role="alert"></div><button id="run" class="primary"><i data-icon="scan"></i>Map my skills</button>
-<div class="privacy"><i data-icon="lock"></i>Your documents stay in this tab. Nothing is uploaded.</div></div>
+<div class="privacy"><i data-icon="lock"></i>Documents stay in this tab. Save skill lists only if you choose.</div></div>
 </section>
+<section id="shelf" hidden>
+<div class="bar"><h1>Saved <em>roles</em></h1><button id="return">Go back</button></div>
+<p>Compare your latest saved results. Recheck any role with an updated résumé to see which gaps have closed.</p>
+<div id="common"></div><div id="cards"></div>
+<p class="note">Saved in this browser only. Clearing site data removes saved roles. Your original documents are never saved here.</p>
+</section>
+<dialog id="rescan"><h2>Recheck saved skills</h2><p id="checkTitle"></p><label for="update">Updated résumé</label><textarea id="update" placeholder="Paste your revised résumé here…"></textarea><p class="note">This replaces the current working comparison. The saved version stays unchanged until you update it.</p><button id="check" class="primary">Compare again</button> <button id="cancelCheck">Cancel</button></dialog>
 <section id="results" hidden><div class="bar"><h1>Your <em>skill map</em></h1><button id="back">Edit documents</button></div>
-<article id="summary"></article><div class="bar"><h2>Review skills</h2><button id="save">Download report</button></div><p>Open a skill to check the wording, change its priority or remove it. Mark skills you already know to separate résumé edits from learning goals.</p>
+<article id="summary"></article>
+<div id="delta" role="status"></div>
+<div class="saver"><input id="role" aria-label="Role name" placeholder="Role name, e.g. Junior developer" maxlength="80"><button id="pin">Save role</button><button id="another">Compare another job</button></div>
+<div class="note" id="notice" role="status">Save only the role name, skills and progress in this browser.</div>
+<article id="plan"></article><div class="bar"><h2>Review skills</h2><div class="saver"><button id="exportCv">Save résumé TXT</button><button id="save">Download report</button></div></div><p>Open a skill to check the wording, change its priority or remove it. Mark skills you already know to separate résumé edits from learning goals.</p>
 <form id="add"><input aria-label="Skill to add" placeholder="Add a missed skill" maxlength="65" required><button>Add skill</button></form>
-<div id="list"></div><article id="plan"></article><button id="reset">Start over</button></section>
+<div class="filters" id="filters"></div><div id="list"></div><button id="reset">Start over</button></section>
+<dialog id="draft"><h2>Write a résumé bullet</h2><p id="draftSkill"></p>
+<form id="builder"><label>What did you do?<input required maxlength="220" placeholder="Built a dashboard for weekly sales"></label><label>What changed?<input required maxlength="200" placeholder="Reduced manual reporting by two hours a week"></label>
+<p id="preview" aria-live="polite"></p><div class="saver"><button>Append to résumé</button><button type="button" id="copy">Copy bullet</button><button type="button" id="cancelDraft">Cancel</button></div></form><span class="note" id="copyStatus"></span></dialog>
 <footer>Skill Gap Map · Snigdha Deb <a href="../skill-gap-map.html">Product case study</a></footer>
 </main>
-<dialog><h2>How it works</h2><p>Paste both documents or import a text-based résumé. Check imported text for formatting issues. Scanned pages need OCR elsewhere.</p><p>The map looks for skills and common aliases in a built-in list. It uses wording such as “preferred” to flag optional skills. Other mentions default to core.</p><p>Coverage counts detected skills mentioned in your résumé, divided by all reviewed skills. It can miss context, negations and specialist terms. Review the matches and add anything missed.</p><p>This measures wording only. It can’t judge proficiency or predict hiring decisions. Refreshing clears your work.</p><button class="primary" onclick="this.closest('dialog').close()">Got it</button></dialog>
-<script src="skills.js"></script><script src="app.js"></script></html>
+<dialog id="help"><h2>How it works</h2><p>Paste both documents or import a text-based résumé. Check imported text for formatting issues. Scanned pages need OCR elsewhere.</p><p>The map looks for skills and common aliases in a built-in list. It uses wording such as “preferred” to flag optional skills. Other mentions default to core.</p><p>Coverage counts detected skills mentioned in your résumé, divided by all reviewed skills. It can miss context, negations and specialist terms. Review the matches and add anything missed.</p><p>This measures wording only. It can’t judge proficiency or predict hiring decisions. Saving a role keeps its title, skills, coverage and checklist in this browser only. Anyone using this browser profile can see saved roles. Refresh clears unsaved work and document text.</p><button class="primary" onclick="this.closest('dialog').close()">Got it</button></dialog>
+<script src="skills.js"></script><script src="tracker.js"></script><script src="app.js"></script></html>

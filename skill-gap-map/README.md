@@ -8,4 +8,8 @@ Run locally with `python3 -m http.server 8000` from the repository root and visi
 
 The matching rules and aliases are in skills.js. app.js handles DOM rendering, file extraction and plain text report downloads. The bundled PDF.js 5.7.284 modules use the Apache 2.0 license in LICENSE-pdfjs. DOCX reading uses native ZIP decompression and XML parsing in modern browsers. A document can lose layout, headings or spaces. Check text before comparing.
 
-No application storage or document upload. Ordinary hosting requests may be logged. Downloaded reports persist on your device and contain skill names and actions. Refresh clears the app state. This prototype cannot verify competence, experience duration, eligibility or hiring likelihood.
+No document upload. Save role optionally stores the title, skill list, coverage and checklist in local storage on this browser. Delete individual roles from Saved roles. Ordinary hosting requests may be logged. Downloaded reports persist on your device and contain skill names and actions. Refresh clears document text and unsaved changes. This prototype cannot verify competence, experience duration, eligibility or hiring likelihood.
+
+## Follow up after a comparison
+
+Save a role, then choose Compare another job to reuse the résumé. Open Saved roles to see repeated gaps, review tasks or check a new résumé against the same requirements. Update saved role to retain progress. Use I know this and Write bullet to draft a truthful line, copy it or append it to the working text. Edit your original file separately. Local records are visible to others using the same browser profile and can disappear if site data is cleared.

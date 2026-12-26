@@ -11,7 +11,7 @@ function counts(){
  err.textContent=''
 }
 cv.oninput=jd.oninput=counts
-$('how').onclick=()=>document.querySelector('dialog').showModal()
+$('how').onclick=()=>$('help').showModal()
 $('sample').onclick=()=>{
  if(backup){[cv.value,jd.value,$('filename').textContent]=backup;backup=null}
  else{
@@ -84,25 +84,27 @@ $('reset').onclick=()=>{if(confirm('Clear both documents and your review?')){cv.
 $('run').onclick=()=>{
  if(!cv.value.trim()||!jd.value.trim()){err.textContent='Enter both your résumé and the job description first.';(!cv.value.trim()?cv:jd).focus();return}
  const key=JSON.stringify([cv.value,jd.value])
- if(key!==last)rows=analyze(cv.value,jd.value)
+ if(key!==last&&last&&JSON.parse(last)[1]===jd.value){
+ refreshEvidence()
+ show(true);render();return
+ }
+ if(key!==last){fresh();rows=analyze(cv.value,jd.value);if(backup)$('role').value='Full Stack Developer'}
  last=key;show(true);render()
 }
 let report=''
 function render(){
+ .hidden=!cv.value.trim()
+ if(active)$('notice').textContent='Use Update saved role to keep your latest changes in this browser.'
  rows.sort((a,b)=>Boolean(a.evidence)-Boolean(b.evidence)||a.optional-b.optional)
  const matches=rows.filter(r=>r.evidence).length,n=rows.length
  const score=n?Math.round(matches/n*100)+'% coverage':'No skills identified'
  const detail=n?matches+' of '+n+' skills mentioned · '+rows.filter(r=>!r.evidence&&!r.optional).length+' core gaps · '+rows.filter(r=>!r.evidence&&r.optional).length+' preferred gaps':'Add a skill below or check the wording in the job description.'
  $('summary').innerHTML='<b>'+score+'</b><p>'+detail+'</p><progress aria-label="Résumé coverage" value="'+matches+'" max="'+(n||1)+'"></progress><p>Based on wording only. Review each match before deciding what to learn.</p>'
- $('list').innerHTML=rows.map((r,i)=>'<details><summary><span class="'+(r.evidence?'matched':'')+'">'+status(r)+' · '+(r.optional?'Preferred':'Core')+'</span>'+esc(r.name)+'</summary><p><b>Job</b> · '+esc(r.job)+'</p><p><b>Résumé</b> · '+esc(r.evidence||'No mention found')+'</p><button data-i="'+i+'" data-act="optional">Make '+(r.optional?'core':'preferred')+'</button><button data-i="'+i+'" data-act="toggle">'+(r.evidence?'Mark as missing':r.known?'Move to learning plan':'I know this')+'</button><button data-i="'+i+'" data-act="remove">Remove</button></details>').join('')
- const learn=rows.filter(r=>!r.evidence&&!r.known),edit=rows.filter(r=>r.known)
- const plan=[]
- if(edit.length)plan.push('Add evidence for '+edit.map(r=>r.name).join(', ')+'. Describe where you used each skill, what you did and what changed.')
- if(learn.length)plan.push('Start with '+learn[0].name+'. Find a task from the listing that uses it. Try the task on a small example, check the result and save a work sample.')
- if(learn.length>1)plan.push('Practice next in priority order — '+learn.slice(1).map(r=>r.name).join(', ')+'.')
- if(n&&!plan.length)plan.push('Every listed skill appears in your résumé. Check that each core skill has a concrete example you can discuss.')
- $('plan').hidden=!n;$('plan').innerHTML='<h2>Your next steps</h2>'+plan.map(x=>'<p>'+esc(x)+'</p>').join('')
- report=['Skill Gap Map',score,detail,'Keyword coverage only',...rows.map(r=>[r.name,r.optional?'Preferred':'Core',status(r)].join(' · ')),...plan].join('\n')
+ $('filters').innerHTML=['All','Missing','Add evidence','Mentioned'].map(f=>'<button aria-pressed="'+(filter===f)+'">'+f+' ('+rows.filter(r=>f==='All'||status(r)===f).length+')</button>').join('')
+ $('list').innerHTML=rows.map((r,i)=>filter!=='All'&&filter!==status(r)?'':'<details><summary><span class="'+(r.evidence?'matched':'')+'">'+status(r)+' · '+(r.optional?'Preferred':'Core')+'</span>'+esc(r.name)+'</summary><p><b>Job</b> · '+esc(r.job)+'</p><p><b>Résumé</b> · '+esc(r.evidence||'No mention found')+'</p><button data-i="'+i+'" data-act="optional">Make '+(r.optional?'core':'preferred')+'</button><button data-i="'+i+'" data-act="toggle">'+(r.evidence?'Mark as missing':r.known?'Move to learning plan':'I know this')+'</button><button data-i="'+i+'" data-act="remove">Remove</button></details>').join('')
+ if(!$('list').innerHTML)$('list').textContent='No skills in this view.'
+ const plan=drawPlan()
+ report=['Skill Gap Map',$('role').value,score,detail,'Keyword coverage only',...rows.map(r=>[r.name,r.optional?'Preferred':'Core',status(r)].join(' · ')),...plan].join('\n')
  $('save').disabled=!n
 }
 $('list').onclick=e=>{
@@ -110,8 +112,8 @@ $('list').onclick=e=>{
  const r=rows[i]
  if(act==='remove')rows.splice(i,1)
  else if(act==='optional')r.optional=!r.optional
- else if(r.evidence)r.evidence=''
- else r.known=!r.known
+ else if(r.evidence){r.evidence='';r.done=false}
+ else {r.known=!r.known;r.done=false}
  render()
 }
 $('add').onsubmit=e=>{
@@ -119,8 +121,140 @@ $('add').onsubmit=e=>{
  if(!name)return
  const names=catalog.find(a=>a.some(x=>x.toLowerCase()===name.toLowerCase()))||[name]
  if(rows.some(r=>r.name.toLowerCase()===names[0].toLowerCase())){input.setCustomValidity('This skill is already listed.');input.reportValidity();input.setCustomValidity('');return}
- const re=pattern(names)
- rows.push({name:names[0],job:jd.value.split('\n').find(t=>re.test(clean(t)))||'Added manually',evidence:cv.value.split('\n').find(t=>re.test(clean(t)))||'',optional:false,known:false})
- input.value='';render()
+ const test=skillTest(names)
+ rows.push({name:names[0],job:jd.value.split('\n').find(t=>test(clean(t)))||'Added manually',evidence:cv.value.split('\n').find(t=>test(clean(t)))||'',optional:false,known:false})
+ input.value='';filter='All';render()
 }
-$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([report],{type:'text/plain'}));a.download='skill-gap-map.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('save').onclick=()=>{render();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([report],{type:'text/plain'}));a.download='skill-gap-map.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+
+const storageKey='skill-gap-map.roles.v1'
+let roles=[],active='',filter='All',chosen,from,writing
+function loadRoles(){
+ try{roles=JSON.parse(localStorage.getItem(storageKey)||'[]')}
+ catch{roles=[]}
+ $('library').textContent='Saved roles'+(roles.length?' ('+roles.length+')':'')
+}
+loadRoles()
+function persist(next){
+ try{localStorage.setItem(storageKey,JSON.stringify(next));loadRoles();return true}
+ catch{alert('Browser storage unavailable. Download your report to keep a copy.');return false}
+}
+function fresh(){
+ active='';filter='All';$('delta').textContent='';$('role').value=''
+ $('notice').textContent='Save only the role name, skills and progress in this browser.'
+}
+function drawPlan(){
+ $('pin').disabled=!rows.length
+ $('pin').textContent=active?'Update saved role':'Save role'
+ const tasks=rows.filter(r=>!r.evidence),done=tasks.filter(r=>r.done).length
+ $('plan').hidden=!rows.length
+ const list=tasks.map(r=>{
+ const i=rows.indexOf(r)
+ return '<div class="task"><input type="checkbox" aria-label="Complete '+esc(r.name).replaceAll('"','&quot;')+'" data-task="'+i+'" '+(r.done?'checked':'')+'><div><b>'+esc(r.name)+'</b> <span class="tag">'+(r.known?'Résumé edit':r.optional?'Preferred':'Core')+'</span><div>'+esc(taskFor(r))+'</div></div><button data-write="'+i+'">'+(r.known?'Write bullet':'I know this')+'</button></div>'
+ })
+ $('plan').innerHTML='<div class="bar"><h2>Action plan</h2><span class="note">'+done+' of '+tasks.length+' done</span></div>'+(tasks.length?'<progress aria-label="Task progress" value="'+done+'" max="'+tasks.length+'"></progress>'+list.slice(0,3).join('')+(tasks.length>3?'<details id="rest"><summary>View '+(tasks.length-3)+' more tasks</summary>'+list.slice(3).join('')+'</details>':''):'<p>Every listed skill appears in your résumé. Prepare an example for each core skill.</p>')
+ return tasks.map(r=>(r.done?'[x] ':'[ ] ')+r.name+' — '+taskFor(r))
+}
+$('plan').onchange=e=>{
+ const r=rows[e.target.dataset.task];if(!r)return
+ const open=$('rest')?.open;r.done=e.target.checked;render();if(open&&$('rest'))$('rest').open=true
+}
+$('filters').onclick=e=>{if(e.target.tagName==='BUTTON'){filter=e.target.textContent.split(' (')[0];render()}}
+$('pin').onclick=()=>{
+ const title=$('role').value.trim()
+ if(!title){$('notice').textContent='Give this role a name first.';$('role').focus();return}
+ loadRoles()
+ const old=roles.find(x=>x.id===active)
+ const item=snapshot(active||crypto.randomUUID(),title,rows,old)
+ if(persist([item,...roles.filter(x=>x.id!==active)])){
+ active=item.id;render();$('notice').textContent='Saved in this browser. Update again after making changes.'
+ }
+}
+$('role').oninput=()=>{$('notice').textContent='Use Save or Update to keep changes in this browser.'}
+$('another').onclick=()=>{
+ fresh();last='';jd.value='';jd.readOnly=false;backup=null;$('sample').hidden=$('paste').hidden=false;$('sample').lastChild.textContent='Try an example';counts();show(false);jd.focus()
+}
+function shelf(){
+ loadRoles()
+ const shared=recurring(roles)
+ $('common').innerHTML=shared.length?'<article><h2>Skills missing across roles</h2><p>Start with the skills that appear in several saved jobs.</p>'+shared.map(([s,n])=>'<span class="pill">'+esc(s)+' · '+n+' roles</span>').join('')+'</article>':''
+ $('cards').innerHTML=roles.map((r,i)=>{
+ const n=r.skills.length,m=r.skills.filter(s=>s.matched).length,gaps=r.skills.filter(s=>!s.matched),gain=m-r.baseline
+ return '<article><div class="bar"><h2>'+esc(r.title)+'</h2><strong>'+Math.round(100*m/n)+'%</strong></div><progress aria-label="Coverage" value="'+m+'" max="'+n+'"></progress><div>'+m+' of '+n+' mentioned'+(gain?' · '+(gain>0?'+':'')+gain+' since first save':'')+' · '+gaps.filter(s=>!s.optional).length+' core gaps</div><p>'+esc(gaps.map(s=>s.name+(s.known?' (edit)':'')).join(', ')||'All skills mentioned')+'</p><div class="note">'+gaps.filter(s=>s.done).length+' of '+gaps.length+' tasks done · '+new Date(r.updated).toLocaleDateString()+'</div><div class="saver"><button data-action="open" data-id="'+i+'">Review plan</button><button data-action="check" data-id="'+i+'">Recheck résumé</button><button data-action="delete" data-id="'+i+'">Delete</button></div></article>'
+ }).join('')||'<article><h2>No saved roles yet</h2><p>Run a comparison and select Save role. Save two or more to find recurring skill gaps.</p><button data-action="start">Back to comparison</button></article>'
+}
+$('library').onclick=()=>{
+ if(!$('shelf').hidden){$('return').click();return}
+ from=$('results').hidden?'edit':'results';$('results').hidden=$('edit').hidden=true;$('shelf').hidden=false;shelf();window.scrollTo(0,0)
+}
+$('return').onclick=()=>{$('shelf').hidden=true;$(from).hidden=false;window.scrollTo(0,0)}
+function openRole(role,text){
+ fresh();active=role.id;$('role').value=role.title
+ backup=null;$('sample').hidden=$('paste').hidden=jd.readOnly=true
+ cv.value=text;$('filename').textContent='PDF, DOCX or TXT · Up to 10 MB'
+ jd.value=role.skills.map(s=>(s.optional?'Preferred':'Core')+' — '+s.name).join('\n')
+ last=JSON.stringify([cv.value,jd.value]);counts()
+ rows=text?recheck(text,role):role.skills.map(s=>({...s,evidence:s.matched?'Mentioned in the saved comparison. Original text was not stored.':'',job:'Saved requirement · Original job text was not stored.'}))
+ $('delta').textContent=text?changes(role.skills,rows):'Saved checklist · Add an updated résumé under Edit documents to recheck these skills.'
+ $('shelf').hidden=true;show(true);render()
+}
+$('cards').onclick=e=>{
+ const {action,id}=e.target.dataset;if(!action)return
+ if(action==='start')return $('return').click()
+ chosen=roles[id]
+ if(action==='delete'){
+ if(confirm('Delete this saved role from this browser?')&&persist(roles.filter(r=>r.id!==chosen.id))){
+ if(active===chosen.id)active=''
+ shelf();if(from==='results')render()
+ }
+ }else if(action==='check'){
+ $('checkTitle').textContent=chosen.title;$('update').value=cv.value;$('rescan').showModal()
+ }else if((!last&&!cv.value&&!jd.value)||confirm('Open the saved plan? This replaces the current comparison and any unsaved edits.'))openRole(chosen,'')
+}
+$('cancelCheck').onclick=()=>$('rescan').close()
+$('rescan').onclose=()=>{$('update').value=''}
+$('check').onclick=()=>{
+ const text=$('update').value.trim()
+ if(!text){$('update').focus();return}
+ $('rescan').close();openRole(chosen,text)
+}
+function refreshEvidence(){
+ const before=snapshot('','',rows)
+ rows=recheck(cv.value,before).map((r,i)=>({...r,job:rows[i].job}))
+ $('delta').textContent=changes(before.skills,rows)
+ last=JSON.stringify([cv.value,jd.value]);filter='All'
+}
+const builder=$('builder')
+function bullet(){
+ const [a,b]=Array.from(builder.querySelectorAll('input'),el=>el.value.trim().replace(/[.!,;]+$/,''))
+ return a&&b?a+' using '+writing.name+'. '+b+'.':''
+}
+builder.oninput=()=>{$('preview').textContent=bullet();$('copyStatus').textContent=''}
+$('plan').onclick=e=>{
+ const i=e.target.dataset.write;if(i===undefined)return
+ writing=rows[i]
+ if(!writing.known){const open=$('rest')?.open;writing.known=true;writing.done=false;render();if(open&&$('rest'))$('rest').open=true;return}
+ $('draftSkill').textContent='Use a real example of '+writing.name+'. Only include outcomes you can explain.'
+ builder.reset();$('preview').textContent=$('copyStatus').textContent=''
+ builder.querySelector('button').disabled=!cv.value.trim()
+ if(!cv.value.trim())$('copyStatus').textContent='Recheck with your résumé before appending. You can still copy this bullet.'
+ $('draft').showModal()
+}
+$('cancelDraft').onclick=()=>$('draft').close()
+$('copy').onclick=async()=>{
+ if(!bullet()){$('copyStatus').textContent='Fill in both fields first.';return}
+ try{await navigator.clipboard.writeText(bullet());$('copyStatus').textContent='Copied.'}catch{$('copyStatus').textContent='Select the preview text and copy it manually.'}
+}
+builder.onsubmit=e=>{
+ e.preventDefault();if(!bullet()||!cv.value.trim())return
+ cv.value+='\n• '+bullet();counts()
+ writing.evidence=bullet();writing.known=writing.done=false
+ last=JSON.stringify([cv.value,jd.value]);filter='All'
+ $('delta').textContent='Added '+writing.name+' to the working résumé. Copy the new text from Edit documents to keep it. Your original file is unchanged.'
+ render();$('draft').close();window.scrollTo(0,0)
+}
+$('exportCv').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([cv.value],{type:'text/plain;charset=utf-8'}))
+ a.download='revised-resume.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}

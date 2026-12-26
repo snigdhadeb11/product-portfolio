@@ -4,6 +4,19 @@ function pattern(names){
  const safe=names.map(n=>clean(n).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))
  return new RegExp('(?<![a-zA-Z0-9+#])(?:'+safe.join('|')+')(?![a-zA-Z0-9+#])',names.some(n=>n.length===1||n==='Go')?'':'i')
 }
+function skillTest(names){
+ const re=pattern(names)
+ const test=t=>{
+ if(names[0]==='JavaScript')t=t.replace(/(node|react|vue|express|next|angular)[. ]js/gi,'')
+ if(names[0]==='Spring')t=t.replace(/spring boot/gi,'')
+ if(names[0]==='React')t=t.replace(/react native/gi,'')
+ if(names[0]==='REST APIs')t=t.replace(/the rest|rest of/gi,'')
+ if(names[0]==='R')t=t.replace(/R&D/g,'')
+ if(names[0]==='Go')t=t.replace(/Go (to|above|beyond|the|through|getter|live)\b/g,'')
+ return re.test(t)
+ }
+ return test
+}
 function analyze(cv,jd,extra=[]){
  const optional=/preferred|bonus|plus\b|optional|nice to have|good to have|desirable/i
  const core=/required|must have|essential|minimum|mandatory|requirements|responsibilities/i
@@ -17,20 +30,11 @@ function analyze(cv,jd,extra=[]){
  })
  const resume=cv.split(/[\n•]/).map(clean)
  return [...catalog,...extra.map(x=>[x])].flatMap(names=>{
- const re=pattern(names)
- const test=t=>{
- if(names[0]==='JavaScript')t=t.replace(/(node|react|vue|express|next|angular)[. ]js/gi,'')
- if(names[0]==='Spring')t=t.replace(/spring boot/gi,'')
- if(names[0]==='React')t=t.replace(/react native/gi,'')
- if(names[0]==='REST APIs')t=t.replace(/the rest|rest of/gi,'')
- if(names[0]==='R')t=t.replace(/R&D/g,'')
- if(names[0]==='Go')t=t.replace(/Go (to|above|beyond|the|through|getter|live)\b/g,'')
- return re.test(t)
- }
+ const test=skillTest(names)
  const hits=lines.filter(l=>test(l.t))
  const hit=hits.find(l=>!l.optional)||hits[0]
  if(!hit&&!extra.includes(names[0]))return []
  return [{name:names[0],job:hit?.t||'Added manually',optional:!!hit?.optional,evidence:resume.find(test)||'',known:false}]
  })
 }
-if(typeof module!=='undefined')module.exports={analyze,catalog}
+if(typeof module!=='undefined')module.exports={analyze,catalog,skillTest}

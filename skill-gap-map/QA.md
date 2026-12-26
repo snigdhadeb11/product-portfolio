@@ -10,3 +10,5 @@ Node assertions in test.cjs passed for alias handling, Java versus JavaScript, S
 - Review ambiguous words, negations, related technologies and mixed priority sentences before acting on the results.
 
 These checks cannot establish extraction accuracy on arbitrary documents or job-market outcomes.
+
+Additional automated assertions cover saved data fields, baseline retention, task completion, skill recurrence, known skills, and changes in résumé mentions. Run node test.cjs from this directory.

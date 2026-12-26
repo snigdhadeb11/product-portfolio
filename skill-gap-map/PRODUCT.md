@@ -23,3 +23,9 @@ The built-in vocabulary favors technology and business roles. Exact aliases miss
 ## Next decision
 
 Use the pilot to decide whether to invest in better extraction, richer skill suggestions or clearer explanations before adding more features.
+
+## Returning to a role
+
+A candidate can save a reviewed requirement list, compare recurring gaps across roles and reopen a practice checklist. Marking a task complete never raises coverage. Rechecking a revised résumé uses the saved skill names and priorities. Only an explicit update replaces the saved comparison.
+
+The bullet builder asks for an action and an outcome. It appends a line to the working text and leaves the original file untouched. Role names, skill names, priorities, match flags, first coverage count, progress, timestamps and identifiers can persist in local browser storage. No document text is included in a saved record. Use generic role names on shared devices.
