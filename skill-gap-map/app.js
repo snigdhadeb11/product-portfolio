@@ -93,7 +93,7 @@ $('run').onclick=()=>{
 }
 let report=''
 function render(){
- .hidden=!cv.value.trim()
+ document.getElementById("exportCv").hidden=!cv.value.trim()
  if(active)$('notice').textContent='Use Update saved role to keep your latest changes in this browser.'
  rows.sort((a,b)=>Boolean(a.evidence)-Boolean(b.evidence)||a.optional-b.optional)
  const matches=rows.filter(r=>r.evidence).length,n=rows.length
